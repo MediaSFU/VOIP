@@ -9,6 +9,9 @@ interface UseAudioVideoSDKProps {
   deviceId?: string;
 }
 
+const currentParameters = (parameters: Record<string, any>) =>
+  parameters?.getCurrentParams?.() ?? parameters;
+
 export const disconnectRoom = async ({ sourceParameters }: UseAudioVideoSDKProps): Promise<void> => {
   try {
     if (Object.keys(sourceParameters).length > 0) {
@@ -30,7 +33,7 @@ export const toggleAudio = async ({ sourceParameters }: UseAudioVideoSDKProps): 
   try {
     if (Object.keys(sourceParameters).length > 0) {
       const options: ClickAudioOptions = {
-        parameters: sourceParameters.getUpdatedAllParams ? sourceParameters.getUpdatedAllParams() : sourceParameters,
+        parameters: currentParameters(sourceParameters),
       };
       await clickAudio(options);
     }
@@ -43,7 +46,7 @@ export const toggleVideo = async ({ sourceParameters }: UseAudioVideoSDKProps): 
   try {
     if (Object.keys(sourceParameters).length > 0) {
       const options: ClickVideoOptions = {
-        parameters: sourceParameters.getUpdatedAllParams ? sourceParameters.getUpdatedAllParams() : sourceParameters,
+        parameters: currentParameters(sourceParameters),
       };
       await clickVideo(options);
     }
@@ -57,7 +60,7 @@ export const switchAudioDevice = async ({ sourceParameters, deviceId }: UseAudio
     if (Object.keys(sourceParameters).length > 0 && deviceId) {
       const options: SwitchAudioOptions = {
         audioPreference: deviceId,
-        parameters: sourceParameters.getUpdatedAllParams ? sourceParameters.getUpdatedAllParams() : sourceParameters,
+        parameters: currentParameters(sourceParameters),
       };
       await switchAudio(options);
       roomLogger.info('Successfully switched audio device:', deviceId);

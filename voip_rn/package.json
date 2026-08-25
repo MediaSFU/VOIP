@@ -21,7 +21,7 @@
     "@react-navigation/stack": "6.3.29",
     "axios": "1.7.9",
     "libphonenumber-js": "^1.12.22",
-    "mediasfu-reactnative": "2.3.3",
+    "mediasfu-reactnative": "2.4.0",
     "mediasoup-client": "^3.16.6",
     "react": "18.3.1",
     "react-dom": "18.3.1",

@@ -80,6 +80,9 @@ const areParticipantSnapshotsEqual = (
   return true;
 };
 
+const currentParameters = (parameters: Record<string, any>) =>
+  parameters?.getCurrentParams?.() ?? parameters;
+
 // No complex object processing needed - direct use of MediaSFU params
 
 interface MediaSFURoomDisplayProps {
@@ -326,7 +329,7 @@ const MediaSFURoomDisplay: React.FC<MediaSFURoomDisplayProps> = ({
     if (!isOutgoingCallSetup || (callId && callId.trim())) return; // Only for outgoing setup without active call
 
     const monitorSourceParameters = () => {
-      const params = sourceParameters.current;
+      const params = currentParameters(sourceParameters.current);
       
       if (Object.keys(params).length > 0) {
         // Force update of room state with current sourceParameters
@@ -435,7 +438,7 @@ const MediaSFURoomDisplay: React.FC<MediaSFURoomDisplayProps> = ({
   // Handle sourceParameters changes with enhanced room validation and optimized updates
   useEffect(() => {
     if (Object.keys(sourceParameters.current).length > 0) {
-      const params = sourceParameters.current;
+      const params = currentParameters(sourceParameters.current);
       const previousParams = previousParamsRef.current;
       const normalizedParticipants = normalizeParticipants(params.participants || []);
       const previousNormalizedParticipants = normalizeParticipants(
@@ -626,7 +629,7 @@ const MediaSFURoomDisplay: React.FC<MediaSFURoomDisplayProps> = ({
   useEffect(() => {
     if (!roomState.isConnected && roomName && autoJoin) {
       const checkConnection = () => {
-        const params = sourceParameters.current;
+        const params = currentParameters(sourceParameters.current);
         roomLogger.debug('Fallback connection check:', { 
           paramsKeys: Object.keys(params),
           roomName: params.roomName,

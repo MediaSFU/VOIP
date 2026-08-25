@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mediasfu_sdk/mediasfu_sdk.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'dart:convert';
 import '../utils/logger.dart';
+import '../services/mediasfu_room_proxy.dart';
 
 /// MediaSFU Handler for Flutter - equivalent to React MediaSFUHandler
 /// Handles room creation and joining with MediaSFU SDK
@@ -111,9 +110,6 @@ class _MediaSFUHandlerState extends State<MediaSFUHandler> {
 
   Future<void> _createRoom() async {
     try {
-      // Get stored credentials
-      final credentials = await _getStoredCredentials();
-
       // Create MediaSFU create options - EXACT React equivalent
       final createOptions = CreateMediaSFURoomOptions(
         action: "create",
@@ -130,7 +126,9 @@ class _MediaSFUHandlerState extends State<MediaSFUHandler> {
 
       // Prepare MediaSFU options for widget creation - ensure auto-connect without UI
       _mediasfuOptions = MediasfuGenericOptions(
-        credentials: credentials,
+        credentials: clientPlaceholderCredentials,
+        createMediaSFURoom: createRoomViaProxy,
+        joinMediaSFURoom: joinRoomViaProxy,
         connectMediaSFU:
             true, // Enable auto connection for Flutter headless usage
         returnUI: false,
@@ -155,9 +153,6 @@ class _MediaSFUHandlerState extends State<MediaSFUHandler> {
     }
 
     try {
-      // Get stored credentials
-      final credentials = await _getStoredCredentials();
-
       // Create MediaSFU join options
       final joinOptions = JoinMediaSFURoomOptions(
         action: "join",
@@ -167,7 +162,9 @@ class _MediaSFUHandlerState extends State<MediaSFUHandler> {
 
       // Prepare MediaSFU options for widget creation - ensure auto-connect without UI
       _mediasfuOptions = MediasfuGenericOptions(
-        credentials: credentials,
+        credentials: clientPlaceholderCredentials,
+        createMediaSFURoom: createRoomViaProxy,
+        joinMediaSFURoom: joinRoomViaProxy,
         connectMediaSFU:
             true, // Enable auto connection for Flutter headless usage
         returnUI: false,
@@ -183,54 +180,6 @@ class _MediaSFUHandlerState extends State<MediaSFUHandler> {
     } catch (error) {
       Logger.error('Failed to join room: $error');
       rethrow;
-    }
-  }
-
-  Future<Credentials> _getStoredCredentials() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-
-      // First try the new JSON format (matching HTTP client)
-      final credentialsJson = prefs.getString('mediaSFUCredentials');
-
-      if (credentialsJson != null && credentialsJson.isNotEmpty) {
-        final credentials = Map<String, dynamic>.from(
-            jsonDecode(credentialsJson) as Map<String, dynamic>);
-        final apiUserName = credentials['apiUserName'] as String? ?? '';
-        final apiKey = credentials['apiKey'] as String? ?? '';
-
-        Logger.debug(
-            'MediaSFU Handler loaded credentials - Username: $apiUserName, Key length: ${apiKey.length}');
-
-        return Credentials(
-          apiUserName: apiUserName,
-          apiKey: apiKey,
-        );
-      }
-
-      // Fallback to older keys and alternate naming for backward compatibility
-      // Primary alternate keys written by ConfigService
-      String apiUserName = prefs.getString('mediasfu_api_username') ?? '';
-      String apiKey = prefs.getString('mediasfu_api_key') ?? '';
-
-      // Older alternate keys
-      if (apiUserName.isEmpty) {
-        apiUserName = prefs.getString('mediasfu_username') ?? '';
-      }
-
-      Logger.debug(
-          'MediaSFU Handler using fallback credentials - Username: $apiUserName, Key length: ${apiKey.length}');
-
-      return Credentials(
-        apiUserName: apiUserName,
-        apiKey: apiKey,
-      );
-    } catch (error) {
-      Logger.error('Error loading MediaSFU credentials: $error');
-      return Credentials(
-        apiUserName: '',
-        apiKey: '',
-      );
     }
   }
 

@@ -81,6 +81,9 @@ const areParticipantSnapshotsEqual = (
   return true;
 };
 
+const currentParameters = (parameters: Record<string, any>) =>
+  parameters?.getCurrentParams?.() ?? parameters;
+
 interface MediaSFURoomDisplayProps {
   roomName: string;
   callId?: string;
@@ -343,7 +346,7 @@ const MediaSFURoomDisplay: React.FC<MediaSFURoomDisplayProps> = ({
     if (!isOutgoingCallSetup || (callId && callId.trim())) return;
 
     const monitorSourceParameters = () => {
-      const params = sourceParameters.current;
+      const params = currentParameters(sourceParameters.current);
       
       if (Object.keys(params).length > 0) {
         const isValidRoom = !!(params.roomName && params.roomName.trim());
@@ -432,7 +435,7 @@ const MediaSFURoomDisplay: React.FC<MediaSFURoomDisplayProps> = ({
   // Handle sourceParameters changes with enhanced room validation and optimized updates
   useEffect(() => {
     if (Object.keys(sourceParameters.current).length > 0) {
-      const params = sourceParameters.current;
+      const params = currentParameters(sourceParameters.current);
       const previousParams = previousParamsRef.current;
       
       const isValidRoom = !!(params.roomName && params.roomName.trim());
@@ -632,10 +635,11 @@ const MediaSFURoomDisplay: React.FC<MediaSFURoomDisplayProps> = ({
     }
 
     try {
-      // Use MediaSFU's built-in audio toggle functionality
-      if (sourceParameters.current.clickAudio) {
-        await sourceParameters.current.clickAudio({
-          parameters: sourceParameters.current
+      const parameters = currentParameters(sourceParameters.current);
+      // Use MediaSFU's audio action from the pure current snapshot.
+      if (parameters.clickAudio) {
+        await parameters.clickAudio({
+          parameters
         });
       } else {
         notifyInfo('Audio toggle not available - please use MediaSFU interface');

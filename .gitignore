@@ -42,6 +42,9 @@ yarn-error.log*
 package-lock.json
 yarn.lock
 
+# The secure backend is a deployable Node service; keep its dependency graph reproducible.
+!backend/package-lock.json
+
 # Build outputs
 build/
 dist/

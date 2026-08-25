@@ -4,7 +4,10 @@
 
 list(APPEND FLUTTER_PLUGIN_LIST
   audioplayers_windows
+  clipboard
+  file_selector_windows
   flutter_webrtc
+  share_plus
   url_launcher_windows
 )
 

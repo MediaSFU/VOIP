@@ -129,7 +129,18 @@ class _MediaSFURoomDisplayState extends State<MediaSFURoomDisplay> {
     }
 
     try {
-      mediasfuParams.value = params;
+      // Keep reads pure: do not republish the SDK parameter bag while rendering.
+      var current = params;
+      if (params != null) {
+        try {
+          final snapshot = (params as dynamic).getCurrentParams();
+          if (snapshot is MediasfuParameters) current = snapshot;
+        } on NoSuchMethodError {
+          // MediaSFU SDK 2.2.0 predates getCurrentParams; the callback value is
+          // already the current bag and is safe to read without republishing it.
+        }
+      }
+      mediasfuParams.value = current;
       mediasfuChanged.value = !mediasfuChanged.value;
     } catch (e) {
       Logger.warn('Error calling widget.updateSourceParameters: $e');

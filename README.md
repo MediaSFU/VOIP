@@ -7,7 +7,15 @@
 [![React Native](https://img.shields.io/badge/React_Native-20232A?style=flat&logo=react&logoColor=61DAFB)](https://reactnative.dev)
 [![TypeScript](https://img.shields.io/badge/TypeScript-007ACC?style=flat&logo=typescript&logoColor=white)](https://www.typescriptlang.org)
 
-This mono-repository contains MediaSFU reference clients for web, mobile, and desktop environments. The solutions demonstrate how to integrate the MediaSFU communications platform across React.js, Flutter, React Native, and Expo, with an Angular desktop experience coming soon.
+This repository contains MediaSFU reference clients for web, mobile, and desktop
+environments. It demonstrates the same calling and room concepts across
+React.js, Flutter, React Native, and Expo, plus a documented Angular desktop
+roadmap. Check the
+selected client's README and run its platform tests before distribution.
+
+> Start with [QUICKSTART.md](./QUICKSTART.md). Room credentials now stay in the
+> included backend; the clients use MediaSFU headlessly and never need the
+> privileged room API key in their application bundle.
 
 > **Agent orchestration superpowers**
 >
@@ -22,13 +30,11 @@ This mono-repository contains MediaSFU reference clients for web, mobile, and de
 
 ## Prebuilt downloads
 
-Kick the tires instantly with samples built from this repository:
+Explore sample builds produced from this repository:
 
 - 🪟 **Windows desktop installer** (Flutter build): [MediaSFU-Setup.exe](https://mediasfu.com/apps/MediaSFU-Setup.exe)
 - 🤖 **Android (Flutter)**: [mediasfu-voip-flutter.apk](https://mediasfu.com/apps/mediasfu-voip-flutter.apk)
 - 📱 **Android (React Native)**: [mediasfu-voip-rn.apk](https://mediasfu.com/apps/mediasfu-voip-rn.apk)
-
-> ℹ️ macOS `.app` bundles and iOS TestFlight builds are in flight—subscribe in Discussions to be notified when they drop.
 
 ## Table of contents
 
@@ -45,7 +51,7 @@ Kick the tires instantly with samples built from this repository:
 - [Support and resources](#support-and-resources)
 - [Contributing](#contributing)
 - [License](#license)
-- [Status](#status)
+- [Platform readiness](#platform-readiness)
 
 ## Overview
 
@@ -53,7 +59,7 @@ The VOIP Multi-Platform Communication System provides a consistent MediaSFU-powe
 
 Key objectives:
 
-- Deliver ready-to-run examples for MediaSFU product teams, integrators, and customer success engineers.
+- Deliver ready-to-run examples for developers and integration teams.
 - Showcase configurable dialer flows, outbound call orchestration, and MediaSFU room management.
 - Maintain uniform logging and analytics across platforms.
 - Document a practical migration path between frameworks.
@@ -62,12 +68,15 @@ Key objectives:
 
 ```text
 VOIP System Architecture
+├── VOIP backend
+│   ├── Validated `/api/rooms/create` and `/api/rooms/join`
+│   └── Server-only MediaSFU credentials
 ├── Client applications
 │   ├── React.js (web)
 │   ├── Flutter (iOS/Android/Desktop)
 │   ├── React Native (iOS/Android)
 │   ├── React Native + Expo (iOS/Android/Web)
-│   └── Angular + Electron (desktop, planned)
+│   └── Angular + Electron (desktop project)
 ├── Media layer
 │   ├── WebRTC transport
 │   ├── MediaSFU rooms and signaling
@@ -75,7 +84,7 @@ VOIP System Architecture
 └── Deployment surfaces
     ├── Web hosting (Vercel, Netlify, or similar)
     ├── Apple App Store and Google Play
-    └── Desktop installers (planned)
+    └── Desktop installers
 ```
 
 ## Repository structure
@@ -86,7 +95,7 @@ VOIP/
 ├── voip_flutter/      Flutter mobile and desktop client
 ├── voip_rn/           React Native CLI mobile client
 ├── voip_rn_expo/      Expo-managed React Native client
-├── voip_angular/      Angular desktop client (coming soon)
+├── voip_angular/      Angular desktop client project
 └── README.md          Root documentation (this file)
 ```
 
@@ -94,15 +103,15 @@ VOIP/
 
 | Platform | Technology | Status | Primary targets | Documentation |
 | --- | --- | --- | --- | --- |
-| Web | React.js + TypeScript | Shipping | Modern browsers, PWA | [Web README](./voip_reactjs/README.md) |
-| Native mobile | Flutter + Dart | Shipping | iOS, Android, desktop beta | [Flutter README](./voip_flutter/README.md) |
-| Native mobile (JS) | React Native CLI + TypeScript | Shipping | iOS, Android | [React Native README](./voip_rn/README.md) |
-| PWA + mobile | Expo + React Native | Shipping | iOS, Android, Web | [Expo README](./voip_rn_expo/README.md) |
-| Desktop | Angular + Electron | In design | Windows, macOS, Linux | [Angular README](./voip_angular/README.md) |
+| Web | React.js + TypeScript | Example included | Modern browsers, PWA | [Web README](./voip_reactjs/README.md) |
+| Native mobile | Flutter + Dart | Example included | iOS, Android, desktop | [Flutter README](./voip_flutter/README.md) |
+| Native mobile (JS) | React Native CLI + TypeScript | Example included | iOS, Android | [React Native README](./voip_rn/README.md) |
+| PWA + mobile | Expo + React Native | Example included | iOS, Android, Web | [Expo README](./voip_rn_expo/README.md) |
+| Desktop | Angular + Electron | Roadmap only; no runnable client yet | Windows, macOS, Linux | [Angular roadmap](./voip_angular/README.md) |
 
 ## Core capabilities
 
-Common capabilities implemented across the production-ready clients include:
+Common capabilities represented across the implemented clients include:
 
 - **Dialer** – E.164-compliant number entry and normalization using MediaSFU dial plan rules.
 - **MediaSFU room lifecycle** – Creation, join, leave, and teardown flows with logging via the shared `CallService`/`callService` utilities.
@@ -146,7 +155,9 @@ Install dependencies for the client you want to explore:
 - React Native CLI: `cd voip_rn && npm install`
 - Expo: `cd voip_rn_expo && npm install`
 
-Environment templates are available within each project folder. Duplicate the `.env.example` file (where present), supply your MediaSFU credentials, and restart the dev server.
+Follow [the secure quick start](./QUICKSTART.md): configure MediaSFU credentials
+only in `backend/.env`, then point the selected client at that backend. Client
+environment files contain only the public backend URL.
 
 ## Development workflow
 
@@ -178,7 +189,7 @@ Each client surfaces:
 For end-to-end service configuration, visit:
 
 - MediaSFU Telephony: <https://mediasfu.com/telephony>
-- MediaSFU Agent Workspace (beta): <https://agents.mediasfu.com>
+- MediaSFU Agent Workspace: <https://agents.mediasfu.com>
 
 ## Support and resources
 
@@ -189,8 +200,6 @@ For end-to-end service configuration, visit:
 
 ## Contributing
 
-All contributions are coordinated through the MediaSFU engineering team.
-
 1. Fork the repository and create a feature branch.
 2. Align with the coding conventions outlined in the sub-project READMEs.
 3. Add automated tests where applicable and run platform-specific linters.
@@ -200,13 +209,10 @@ All contributions are coordinated through the MediaSFU engineering team.
 
 This project is licensed under the MIT License. See [LICENSE](LICENSE) for details.
 
-## Status
+## Platform readiness
 
-- React.js web client – actively maintained (production reference)
-- Flutter client – actively maintained (production reference)
-- React Native CLI client – actively maintained (production reference)
-- Expo client – actively maintained (PWA and mobile reference)
-- Angular desktop client – in design (planned release Q4 2025)
-
-**Last updated:** September 25, 2025  
-**Maintained by:** MediaSFU Engineering
+Each client is an implementation example, not a substitute for testing your
+deployment. Run its documented checks and complete a live call with at least two
+participants on every browser, device, and operating system you plan to support.
+The Angular desktop directory currently contains a roadmap, not a runnable
+application. Use one of the implemented clients until that work is complete.

@@ -1,15 +1,19 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useState } from "react";
 import {
   CreateMediaSFURoomOptions,
   JoinMediaSFURoomOptions,
   MediasfuGeneric,
   PreJoinPage,
-  Credentials,
 } from "mediasfu-reactjs";
 import { 
   getParticipantNameForRoom 
 } from '../../utils/outgoingCallUtils';
 import { roomLogger } from '../../utils/logger';
+import {
+  clientPlaceholderCredentials,
+  createRoomViaBackend,
+  joinRoomViaBackend,
+} from '../../services/mediasfuRoomProxy';
 
 export interface MediaSFUHandlerProps {
   action: "create" | "join";
@@ -48,28 +52,7 @@ const MediaSFUHandler: React.FC<MediaSFUHandlerProps> = ({
   // Stable reference to prevent re-renders
   const initializedRef = useRef(false);
   const lastPropsRef = useRef({ action, duration, capacity, name, meetingID });
-
-  // Get credentials from localStorage
-  const getCredentials = (): Credentials => {
-    try {
-      const mediaSFUCredentials = localStorage.getItem('mediaSFUCredentials');
-      if (mediaSFUCredentials) {
-        const credentials = JSON.parse(mediaSFUCredentials);
-        return {
-          apiUserName: credentials.apiUserName || "",
-          apiKey: credentials.apiKey || "",
-        };
-      }
-    } catch (error) {
-      roomLogger.error('Error getting MediaSFU credentials:', error);
-    }
-    return {
-      apiUserName: "",
-      apiKey: "",
-    };
-  };
-
-  const credentials = useRef<Credentials>(getCredentials());
+  const [, setOptionsVersion] = useState(0);
 
   // Only initialize options once or when key props change
   useEffect(() => {
@@ -135,6 +118,7 @@ const MediaSFUHandler: React.FC<MediaSFUHandlerProps> = ({
       
       initializedRef.current = true;
       lastPropsRef.current = currentProps;
+      setOptionsVersion((version) => version + 1);
     } catch (error) {
       roomLogger.error("Error handling MediaSFU action:", error);
     }
@@ -158,8 +142,11 @@ const MediaSFUHandler: React.FC<MediaSFUHandlerProps> = ({
           updateSourceParameters={updateSourceParameters}
           returnUI={false}
           noUIPreJoinOptions={noUIOptions.current}
-          connectMediaSFU={false}
-          credentials={credentials.current}
+          connectMediaSFU={true}
+          credentials={clientPlaceholderCredentials}
+          createMediaSFURoom={createRoomViaBackend}
+          joinMediaSFURoom={joinRoomViaBackend}
+          localLink=""
         />
       )}
     </div>

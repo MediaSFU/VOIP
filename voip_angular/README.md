@@ -8,7 +8,7 @@
 
 > **Professional VOIP Communication powered by [MediaSFU](https://mediasfu.com)**  
 > Native desktop-focused implementation (Electron + Angular). Feature parity target with existing React.js web client.  
-> **Status**: Planned – Target Release **Q4 2025**
+> **Status**: Roadmap only; no release date is currently announced.
 
 ## 📌 Current State
 
@@ -31,7 +31,7 @@ Use the React.js web version as the authoritative feature and flow reference:
 2. Port call/session UI + state management (mirroring React hooks/services)
 3. Integrate MediaSFU SDK + validation logic
 4. Implement basic packaging (Windows first, then macOS/Linux)
-5. Harden + release initial beta (Q4 2025 window)
+5. Harden and release an initial beta after cross-platform acceptance.
 
 ## 🤝 Contribution
 
